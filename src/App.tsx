@@ -1,37 +1,32 @@
 import { useState } from 'react'
-import { Issue } from './schema'
-import { IssueComponent } from './components/Issue.tsx'
-import { useCoState } from 'jazz-react'
+import { Project, ListOfIssues } from './schema'
+import { ProjectComponent } from './components/Project.tsx'
 import { ID, Group } from 'jazz-tools'
 
 function App() {
-  const [issueID, setIssueID] = useState<ID<Issue> | undefined >(
-    (window.location.search?.replace("?issue=", "") || undefined) as ID<Issue> | undefined
+  const [projectID, setProjectID] = useState<ID<Project> | undefined >(
+    (window.location.search?.replace("?project=", "") || undefined) as ID<Project> | undefined
   )
 
-  const issue = useCoState(Issue, issueID)
-
-  const createIssue = () => {
+  const createProject = () => {
     const group = Group.create()
     group.addMember("everyone", "writer")
 
-    const newIssue = Issue.create(
+    const newProject = Project.create(
       {
-        title: "Buy terrarium",
-        description: "Make sure it's big enough",
-        estimate: 5,
-        status: "backlog"
+        name: "New Project",
+        issues: ListOfIssues.create([], { owner: group })
       },
-      { owner: group }
+      group
     )
-    setIssueID(newIssue.id)
-    window.history.pushState({}, "", `?issue=${newIssue.id}`)
+    setProjectID(newProject.id)
+    window.history.pushState({}, "", `?project=${newProject.id}`)
   }
 
-  if (issue) {
-    return <IssueComponent issue={issue} />
+  if (projectID) {
+    return <ProjectComponent projectID={projectID} />
   } else {
-    return <button onClick={createIssue}>Create Issue</button>
+    return <button onClick={createProject}>Create Project</button>
   }
 }
 
