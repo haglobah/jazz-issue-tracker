@@ -1,20 +1,31 @@
 import { useState } from 'react'
 import { Issue } from './schema'
 import { IssueComponent } from './components/Issue.tsx'
+import { useCoState } from 'jazz-react'
+import { ID, Group } from 'jazz-tools'
 
 function App() {
-  const [issue, setIssue] = useState<Issue>()
+  const [issueID, setIssueID] = useState<ID<Issue> | undefined >(
+    (window.location.search?.replace("?issue=", "") || undefined) as ID<Issue> | undefined
+  )
+
+  const issue = useCoState(Issue, issueID)
 
   const createIssue = () => {
+    const group = Group.create()
+    group.addMember("everyone", "writer")
+
     const newIssue = Issue.create(
       {
         title: "Buy terrarium",
         description: "Make sure it's big enough",
         estimate: 5,
         status: "backlog"
-      }
+      },
+      { owner: group }
     )
-    setIssue(newIssue)
+    setIssueID(newIssue.id)
+    window.history.pushState({}, "", `?issue=${newIssue.id}`)
   }
 
   if (issue) {
